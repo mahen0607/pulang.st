@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Payment extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'order_id',
+        'payment_method',
+        'snap_token',
+        'transaction_id',
+        'transaction_status',
+        'amount',
+        'paid_amount',
+        'change_amount',
+        'status',
+        'paid_at'
+    ];
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+}
