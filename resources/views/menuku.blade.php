@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About - Pulang.ST</title>
+    <title>Menu - Pulang.ST</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap');
@@ -15,6 +15,7 @@
         .title-font {
             font-family: 'Playfair Display', serif;
         }
+        
         
     </style>
 </head>
@@ -30,7 +31,7 @@
             </div>
             <ul class="nav-menu">
                 <li><a href="{{ route('home') }}" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="{{ route('about')}}" class="nav-link">About</a></li>
                 <li><a href="{{ route('promo')}}" class="nav-link">Promosi</a></li>
                 <li><a href="#menu" class="nav-link">Menu</a></li>
             </ul>
@@ -136,30 +137,26 @@
         <div style="flex: 0 0 360px; box-sizing: border-box; padding-left: 10px;">
 
           <!-- Deskripsi (tengah kanan) -->
-          <div style="font-family: 'Times New Roman', Times, serif; font-size: 14px; text-align: justify; line-height:1.6; margin-bottom: 24px;">
+          <div style="font: 'Times New Roman'; font-size,: 80px; text-align: center; line-height:1.6; margin-bottom: 50px;">
             <em>“Terletak di dekat Bambu Runcing Surabaya yang ikonik, Vintage Café hadir dengan sentuhan unik, menghadirkan mobil klasik yang bagus sebagai daya tarik utama. Tempat ini memadukan kehangatan kedai kopi yang nyaman dengan nuansa hangout bernuansa retro yang dikelilingi koleksi mobil klasik.”</em>
+            img
           </div>
-
-          <!-- Beberapa item di kanan (agar tampak seimbang dengan kiri) -->
-          <div style="font-size:16px; line-height:1.9;">
-            <div style="display:flex; justify-content:space-between;"><div>Roti Panggang</div><div style="min-width:50px; text-align:right;">10k</div></div>
-            <div style="display:flex; justify-content:space-between;"><div>Kentang</div><div style="min-width:50px; text-align:right;">10k</div></div>
-            <div style="display:flex; justify-content:space-between;"><div>Chiken Wings</div><div style="min-width:50px; text-align:right;">20k</div></div>
-            <div style="display:flex; justify-content:space-between;"><div>Lumpia Semarang</div><div style="min-width:50px; text-align:right;">17k</div></div>
-            <div style="display:flex; justify-content:space-between;"><div>Sosis bakar</div><div style="min-width:50px; text-align:right;">10k</div></div>
-          </div>
-
-        </div> <!-- akhir kanan -->
-
-      </div> <!-- akhir row dua kolom -->
-
-    </div> <!-- akhir konten utama over watermark -->
-
-    <!-- Garis biru bawah (di dalam border) -->
+        </div>
+      </div>
+    </div>
     <div style="position: absolute; left: 6px; right: 6px; bottom: 6px; height: 6px; background: #0ea1e0; border-radius: 0 0 6px 6px;"></div>
 
-  </div> <!-- akhir container utama -->
   </div>
+  </div>
+
+  <div class="flex justify-center mt-6">
+    <button 
+        onclick="window.location='{{ auth()->check() && auth()->user()->role === 'admin' ? route('orders.create') : route('checkout') }}'" 
+        class="bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 mb-20">
+        Pesan Sekarang
+    </button>
+  </div>
+
 
      <!-- Footer -->
     <footer class="bg-gray-100 py-12">
@@ -199,5 +196,6 @@
             </div>
         </div>
     </footer>
+    <script src="{{ asset('js/script.js') }}"></script>
 </body>
 </html>

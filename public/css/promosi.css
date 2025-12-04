@@ -17,6 +17,23 @@
     color: #6b7280;
 }
 
+.hamburger { 
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    gap: 4px;
+    background: none;
+    border: none;
+}
+
+.hamburger span {
+    width: 25px;
+    height: 3px;
+    background: #333;
+    transition: 0.3s;
+}
+
+
 /* ===== GALERI PROMOSI ===== */
 .promo-gallery {
     display: flex;
@@ -134,5 +151,9 @@
 
     .footer-right {
         justify-content: center;
+    }
+    
+    .hamburger {
+        display: flex;
     }
 }

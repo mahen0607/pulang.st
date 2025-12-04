@@ -18,6 +18,7 @@ class OrderController extends Controller
         return view('orders.index', compact('orders'));
     }
 
+    // Untuk admin - create order dari dashboard
     public function create()
     {
         $menus = Menu::where('is_available', true)
@@ -28,6 +29,18 @@ class OrderController extends Controller
         return view('orders.create', compact('menus'));
     }
 
+    // Untuk user biasa - halaman checkout
+    public function checkoutPage()
+    {
+        $menus = Menu::where('is_available', true)
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
+        
+        return view('checkout', compact('menus'));
+    }
+
+    // Store dari admin DAN dari checkout (DIGABUNG & DITAMBAHKAN JSON RESPONSE)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -39,10 +52,11 @@ class OrderController extends Controller
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|exists:menus,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'items.*.notes' => 'nullable|string'
         ]);
 
-        DB::transaction(function () use ($validated, $request) {
+        try {
+            DB::beginTransaction();
+            
             $subtotal = 0;
             
             // Hitung subtotal
@@ -56,7 +70,7 @@ class OrderController extends Controller
 
             // Buat order
             $order = Order::create([
-                'user_id' => auth()->id(),
+                'user_id' => auth()->id() ?? null,
                 'customer_name' => $validated['customer_name'],
                 'table_number' => $validated['table_number'],
                 'order_type' => $validated['order_type'],
@@ -81,11 +95,42 @@ class OrderController extends Controller
                     'notes' => $item['notes'] ?? null
                 ]);
             }
-        });
 
-        return redirect()->route('orders.index')
-            ->with('success', 'Pesanan berhasil dibuat!');
+            DB::commit();
+
+            // CEK APAKAH REQUEST DARI AJAX (checkout page) ATAU FORM BIASA (admin)
+            if ($request->expectsJson() || $request->ajax()) {
+                // Response untuk AJAX request (dari halaman checkout)
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pesanan berhasil dibuat!',
+                    'order_id' => $order->id
+                ]);
+            }
+
+            // Response untuk form submit biasa (dari admin dashboard)
+            return redirect()->route('orders.index')
+                ->with('success', 'Pesanan berhasil dibuat!');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            // CEK APAKAH REQUEST DARI AJAX
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal membuat pesanan: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()
+                ->with('error', 'Gagal membuat pesanan!')
+                ->withInput();
+        }
     }
+
+    // HAPUS METHOD checkoutStore KARENA SUDAH DIGABUNG KE store()
+    // public function checkoutStore(Request $request) { ... }
 
     public function show(Order $order)
     {

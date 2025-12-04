@@ -25,9 +25,5 @@
             @yield('content')
         </main>
     </div>
-    <div class="hamburger" id="hamburger">
-        ☰
-    </div>
-
 </body>
 </html>

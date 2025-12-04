@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Dashboard')
+@section('title', 'Payment')
 @section('content')
 
     <!-- Total Pendapatan Hari Ini -->

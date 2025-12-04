@@ -74,12 +74,10 @@ class PaymentController extends Controller
     {
         $order->load(['orderDetails.menu', 'payment']);
         
-        // Cek apakah sudah dibayar
         if ($order->payment && $order->payment->status === 'paid') {
             return redirect()->route('orders.show', $order->id);
         }
         
-        // Generate Snap Token untuk Midtrans jika belum ada
         if (!$order->payment || !$order->payment->snap_token) {
             $snapToken = $this->createSnapToken($order);
         } else {
@@ -91,7 +89,7 @@ class PaymentController extends Controller
 
     private function createSnapToken(Order $order)
     {
-        // Create payment record first
+
         $payment = Payment::firstOrCreate(
             ['order_id' => $order->id],
             [
@@ -103,7 +101,6 @@ class PaymentController extends Controller
             ]
         );
 
-        // Prepare transaction details
         $params = [
             'transaction_details' => [
                 'order_id' => $order->order_number,
@@ -116,7 +113,6 @@ class PaymentController extends Controller
             'item_details' => [],
         ];
 
-        // Add items
         foreach ($order->orderDetails as $detail) {
             $params['item_details'][] = [
                 'id' => $detail->menu_id,
@@ -126,7 +122,6 @@ class PaymentController extends Controller
             ];
         }
 
-        // Add tax if exists
         if ($order->tax > 0) {
             $params['item_details'][] = [
                 'id' => 'TAX',
@@ -136,7 +131,6 @@ class PaymentController extends Controller
             ];
         }
 
-        // Subtract discount if exists
         if ($order->discount > 0) {
             $params['item_details'][] = [
                 'id' => 'DISCOUNT',
@@ -148,8 +142,7 @@ class PaymentController extends Controller
 
         try {
             $snapToken = Snap::getSnapToken($params);
-            
-            // Update payment with snap token
+             
             $payment->update(['snap_token' => $snapToken]);
             
             return $snapToken;
@@ -178,14 +171,13 @@ class PaymentController extends Controller
                         'payment_method' => $request->payment_type ?? 'midtrans',
                     ]);
 
-                    // ✅ FIXED: ubah status order jadi 'processed' setelah berhasil
                     if ($request->transaction_status == 'capture' || $request->transaction_status == 'settlement') {
                         $payment->update([
                             'status' => 'paid',
                             'paid_amount' => $request->gross_amount,
                             'paid_at' => now(),
                         ]);
-                        $order->update(['status' => 'processed']); // ✅ FIXED
+                        $order->update(['status' => 'processed']);
                     } elseif ($request->transaction_status == 'pending') {
                         $payment->update(['status' => 'pending']);
                     } elseif (in_array($request->transaction_status, ['deny','expire','cancel'])) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PulangST</title>
+    <title>Pulang.ST</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -15,7 +15,7 @@
                 <img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo">
             </div>
             <ul class="nav-menu">
-                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="#home" class="nav-link">Home</a></li>
                 <li><a href="{{ route('about') }}" class="nav-link">About</a></li>
                 <li><a href="{{ route('promo')}}" class="nav-link">Promosi</a></li>
                 <li><a href="{{ route('menuku')}}" class="nav-link">Menu</a></li>
@@ -48,7 +48,7 @@
                 <div class="about-box">
                     <p class="about-text">
                        "Terletak di dekat Bambu Runcing Surabaya yang ikonik, 
-                        Vintage Café hadir dengan sentuhan unik, 
+                        Vintage Cafe hadir dengan sentuhan unik, 
                         menghadirkan mobil klasik yang bagus sebagai daya tarik utama. 
                         Tempat ini memadukan kehangatan kedai kopi yang nyaman 
                         dengan nuansa hangout bertema retro yang dikelilingi koleksi mobil klasik."
@@ -154,6 +154,22 @@
         </div>
     </div>
 </footer>
+<script type="text/javascript">
+  (function(d, t) {
+      var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+      v.onload = function() {
+        window.voiceflow.chat.load({
+          verify: { projectID: '6929a704493dc623dd4cc033' },
+          url: 'https://general-runtime.voiceflow.com',
+          versionID: 'production',
+          voice: {
+            url: "https://runtime-api.voiceflow.com"
+          }
+        });
+      }
+      v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs"; v.type = "text/javascript"; s.parentNode.insertBefore(v, s);
+  })(document, 'script');
+</script>
     <script src="{{ asset('js/script.js') }}"></script>
 </body>
 </html>
