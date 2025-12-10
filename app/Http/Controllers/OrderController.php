@@ -47,7 +47,7 @@ class OrderController extends Controller
             'customer_name' => 'required|string|max:255',
             'table_number' => 'nullable|string',
             'order_type' => 'required|in:dine_in,takeaway,delivery',
-            'payment_method' => 'required|in:cash,transfer',
+            'payment_method' => 'nullable|string', 
             'notes' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|exists:menus,id',
@@ -79,7 +79,7 @@ class OrderController extends Controller
                 'subtotal' => $subtotal,
                 'tax' => $tax,
                 'total' => $total,
-                'status' => 'pending'
+                'status' => $validated['payment_method'] === 'cash' ? 'completed' : 'pending'
             ]);
 
             // Buat order details

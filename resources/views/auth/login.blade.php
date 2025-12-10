@@ -43,5 +43,12 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+
+        <div class="flex items-center justify-center mt-4">
+            <span class="text-sm text-gray-600">Belum punya akun?</span>
+            <a class="ml-2 text-sm text-blue-600 hover:text-blue-800 underline" href="{{ route('register') }}">
+                Daftar
+            </a>
+        </div>
     </form>
 </x-guest-layout>

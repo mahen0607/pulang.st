@@ -8,7 +8,6 @@
             <a href="{{ route('orders.index') }}" class="text bold text-blue-600 hover:text-blue-900 block text-right">
                 < Kembali
             </a>
-
         </div>
 
         <div class="bg-white rounded-lg shadow overflow-hidden">
@@ -66,9 +65,9 @@
                                 <div class="text-sm text-gray-500 italic">Note: {{ $detail->notes }}</div>
                                 @endif
                             </td>
-                            <td class="py-3">Rp {{ number_format($detail->price, 0.05, ',', '.') }}</td>
+                            <td class="py-3">Rp {{ number_format($detail->price, 0, ',', '.') }}</td>
                             <td class="py-3">{{ $detail->quantity }}</td>
-                            <td class="py-3 text-right">Rp {{ number_format($detail->subtotal, 0.05, ',', '.') }}</td>
+                            <td class="py-3 text-right">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -90,14 +89,40 @@
                     @endif
                     <div class="flex justify-between">
                         <span>Pajak (10%):</span>
-                        <span>Rp {{ number_format($order->tax, 0.05, ',', '.') }}</span>
+                        <span>Rp {{ number_format($order->tax, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between text-xl font-bold border-t pt-2">
                         <span>Total:</span>
-                        <span>Rp {{ number_format($order->total, 0.05, ',', '.') }}</span>
+                        <span>Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>
+
+            <!-- Payment Status -->
+            @if($order->payment)
+            <div class="px-6 py-4 border-t bg-blue-50">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-gray-600">Status Pembayaran:</p>
+                        <p class="font-bold text-lg" id="payment-status-text">
+                            @if($order->payment->status == 'paid')
+                                <span class="text-green-600">✅ LUNAS</span>
+                            @elseif($order->payment->status == 'pending')
+                                <span class="text-yellow-600">⏳ MENUNGGU</span>
+                            @else
+                                <span class="text-red-600">❌ BELUM BAYAR</span>
+                            @endif
+                        </p>
+                    </div>
+                    @if($order->payment->paid_at)
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Dibayar pada:</p>
+                        <p class="font-medium">{{ $order->payment->paid_at->format('d M Y, H:i') }}</p>
+                    </div>
+                    @endif
+                </div>
+            </div>
+            @endif
 
             @if($order->notes)
             <div class="px-6 py-4 border-t">
@@ -123,32 +148,104 @@
                 <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-medium transition">
                     Update
                 </button>
-                <button type="button" id="pay-button" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-medium transition inline-block">
-                    Bayar Sekarang
-                </button>
-
-                <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
-                <script>
-                document.getElementById('pay-button').addEventListener('click', function () {
-                    fetch('/payments/process', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: JSON.stringify({
-                            order_id: '{{ $order->id }}',
-                            gross_amount: {{ $order->total }}
-                        })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        window.snap.pay(data.snap_token);
-                    });
-                });
-                </script>
             </form>
+
+            <!-- TOMBOL BAYAR - HANYA MUNCUL JIKA BELUM PAID -->
+            @if(!$order->payment || $order->payment->status !== 'paid')
+            <button type="button" id="pay-button" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-medium transition">
+                💳 Bayar Sekarang
+            </button>
+            @endif
         </div>
     </div>
 </div>
+
+<!-- MIDTRANS SNAP JS -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}" 
+    data-client-key="{{ config('midtrans.client_key') }}"></script>
+
+<script>
+const orderId = {{ $order->id }};
+const payButton = document.getElementById('pay-button');
+
+if (payButton) {
+    payButton.addEventListener('click', function() {
+        payButton.disabled = true;
+        payButton.textContent = 'Loading...';
+        
+        // Request snap token dari server
+        fetch(`/payment/snap/${orderId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Buka Pop-up Midtrans
+                window.snap.pay(data.snap_token, {
+                    onSuccess: function(result) {
+                        console.log('Payment success:', result);
+                        alert('Pembayaran Berhasil! ✅');
+                        window.location.href = '/orders';
+                    },
+                    onPending: function(result) {
+                        console.log('Payment pending:', result);
+                        alert('Pembayaran sedang diproses... ⏳');
+                        setTimeout(() => location.reload(), 2000);
+                    },
+                    onError: function(result) {
+                        console.log('Payment error:', result);
+                        alert('Terjadi kesalahan! ❌');
+                        payButton.disabled = false;
+                        payButton.textContent = '💳 Bayar Sekarang';
+                    },
+                    onClose: function() {
+                        console.log('Payment popup closed');
+                        payButton.disabled = false;
+                        payButton.textContent = '💳 Bayar Sekarang';
+                        
+                        // Auto check status setelah tutup pop-up
+                        setTimeout(() => {
+                            fetch(`/payment/check/${orderId}`)
+                                .then(res => res.json())
+                                .then(d => {
+                                    if (d.payment_status === 'paid') {
+                                        window.location.href = '/orders';
+                                    }
+                                });
+                        }, 2000);
+                    }
+                });
+            } else {
+                alert(data.message || 'Gagal membuat token pembayaran');
+                payButton.disabled = false;
+                payButton.textContent = '💳 Bayar Sekarang';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan, silakan coba lagi.');
+            payButton.disabled = false;
+            payButton.textContent = '💳 Bayar Sekarang';
+        });
+    });
+}
+
+// Auto refresh status jika pending (setiap 5 detik)
+@if($order->payment && $order->payment->status === 'pending')
+setInterval(() => {
+    fetch(`/payment/check/${orderId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.payment_status === 'paid') {
+                location.reload();
+            }
+        });
+}, 5000);
+@endif
+</script>
 @endsection

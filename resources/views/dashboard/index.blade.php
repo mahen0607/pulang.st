@@ -3,6 +3,50 @@
 @section('title', 'Dashboard')
 
 @section('content')
+
+<!-- NOTIFIKASI PEMBAYARAN ADMIN (TAMBAHKAN DI PALING ATAS) -->
+@php
+$notifications = DB::table('notifications')
+    ->where('user_id', auth()->id())
+    ->where('is_read', false)
+    ->orderBy('created_at', 'desc')
+    ->limit(5)
+    ->get();
+    
+$unreadCount = $notifications->count();
+@endphp
+
+@if($unreadCount > 0)
+<div class="bg-white rounded-lg shadow-md p-6 mb-6 border-l-4 border-blue-500">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-800">
+            🔔 Notifikasi Pembayaran 
+            <span class="ml-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ $unreadCount }}</span>
+        </h3>
+    </div>
+    
+    <div class="space-y-3">
+        @foreach($notifications as $notif)
+        <div class="bg-gray-50 p-4 rounded-lg border-l-4 {{ $notif->type == 'payment_success' ? 'border-green-500' : 'border-red-500' }}">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <p class="font-semibold text-gray-800">{{ $notif->title }}</p>
+                    <p class="text-sm text-gray-600 mt-1">{{ $notif->message }}</p>
+                    <p class="text-xs text-gray-400 mt-2">{{ \Carbon\Carbon::parse($notif->created_at)->diffForHumans() }}</p>
+                </div>
+                <div class="ml-4">
+                    <a href="{{ route('orders.show', $notif->order_id) }}" 
+                       class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Lihat →
+                    </a>
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
 <!-- Statistics Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
     <!-- Total Pesanan Hari Ini -->
@@ -73,7 +117,6 @@
         <h2 class="text-lg font-semibold mb-4">Penjualan 7 Hari Terakhir</h2>
         <canvas id="salesChart" height="100"></canvas>
     </div>
-
 
     <!-- Menu Terlaris -->
     <div class="bg-white rounded-lg shadow-md p-6">
@@ -158,41 +201,44 @@
                     </td>
                 </tr>
                 @endforelse
-                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-                <script>
-                    const ctx = document.getElementById('salesChart');
-
-                    const salesChart = new Chart(ctx, {
-                        type: 'line', // bisa juga 'bar'
-                        data: {
-                            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-                            datasets: [{
-                                label: 'Total Penjualan (Rp)',
-                                data: [45000, 30000, 52000, 27000, 60000, 48000, 70000],
-                                borderColor: 'rgba(75, 192, 192, 1)',
-                                backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                                borderWidth: 2,
-                                fill: true,
-                                tension: 0.4
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { display: true },
-                                title: {
-                                    display: false
-                                }
-                            },
-                            scales: {
-                                y: { beginAtZero: true }
-                            }
-                        }
-                    });
-                </script>
-
             </tbody>
         </table>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart');
+
+    const salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+            datasets: [{
+                label: 'Total Penjualan (Rp)',
+                data: [45000, 30000, 52000, 27000, 60000, 48000, 70000],
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true },
+                title: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Auto refresh notifikasi setiap 30 detik
+    setInterval(() => {
+        location.reload();
+    }, 30000);
+</script>
 @endsection

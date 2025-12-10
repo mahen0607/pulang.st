@@ -4,37 +4,44 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Promotion;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+   public function index()
     {
+        // Pesanan hari ini (semua status)
         $todayOrders = Order::whereDate('created_at', today())->count();
+        
+        // Pendapatan hari ini (hanya yang sudah paid)
         $todayRevenue = Order::whereDate('created_at', today())
-            ->where('status', 'completed')
+            ->whereNotIn('status', ['cancelled'])
             ->sum('total');
         
-        $totalMenus = Menu::count();
-        $activePromotions = Promotion::where('is_active', true)
-            ->where('start_date', '<=', now())
-            ->where('end_date', '>=', now())
-            ->count();
+        // Total menu
+        $totalMenus = \App\Models\Menu::count();
         
-        $topMenus = Menu::withCount(['orderDetails as orders_count' => function($query) {
-            $query->whereHas('order', function($q) {
-                $q->whereDate('created_at', '>=', now()->subDays(30));
+        // Promosi aktif
+        $activePromotions = \App\Models\Promotion::where('is_active', true)->count();
+        
+        // Menu terlaris (dari order details)
+        $topMenus = \App\Models\Menu::withCount(['orderDetails' => function($q) {
+            $q->whereHas('order', function($query) {
+                $query->whereHas('payment', function($payment) {
+                    $payment->where('status', 'paid');
+                });
             });
         }])
-        ->orderBy('orders_count', 'desc')
-        ->take(5)
+        ->orderBy('order_details_count', 'desc')
+        ->limit(5)
         ->get();
         
-        $recentOrders = Order::with('user')
-            ->whereDate('created_at', today())
-            ->latest()
-            ->take(10)
+        // Pesanan terbaru
+        $recentOrders = Order::with('payment')
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
             ->get();
         
         return view('dashboard.index', compact(
@@ -46,5 +53,4 @@ class DashboardController extends Controller
             'recentOrders'
         ));
     }
-    
 }

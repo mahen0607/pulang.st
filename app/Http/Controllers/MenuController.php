@@ -94,4 +94,14 @@ class MenuController extends Controller
         return redirect()->route('menus.index')
             ->with('success', 'Menu berhasil dihapus!');
     }
+    public function apiIndex()
+    {
+        $menus = Menu::where('is_available', true)
+                    ->orderBy('category')
+                    ->orderBy('name')
+                    ->get()
+                    ->groupBy('category');
+        
+        return response()->json($menus);
+    }
 }

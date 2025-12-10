@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->string('payment_number')->unique();
-            $table->enum('payment_method', ['cash', 'debit', 'credit', 'e-wallet', 'qris']);
+            //$table->enum('payment_method', ['cash', 'debit', 'credit', 'e-wallet', 'qris']);
             $table->decimal('amount', 10, 2);
             $table->decimal('paid_amount', 10, 2);
             $table->decimal('change_amount', 10, 2)->default(0);
