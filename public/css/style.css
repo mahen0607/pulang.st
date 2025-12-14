@@ -53,9 +53,14 @@ body {
 }
 
 .nav-link:hover {
-    background-color: #363636; /* Warna hijau gelap seperti contoh */
+    background-color: #363636;
     color: white;
-    transform: translateY(-2px);
+    
+}
+
+.nav-link.active {
+    background-color: #363636;
+    color: white;
 }
 
 .hamburger {

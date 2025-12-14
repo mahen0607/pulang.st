@@ -182,12 +182,9 @@
 
         <div class="bg-red-50 border border-red-200 rounded-lg shadow-md p-4">
             <h5 class="font-semibold text-red-800 mb-2 flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
-                Zona Berbahaya
+                
             </h5>
-            <p class="text-sm text-red-700 mb-3">Hapus menu ini secara permanen dari database</p>
+            <p class="text-sm text-red-700 mb-3">Hapus menu ini permanen</p>
             <form action="{{ route('menus.destroy', $menu->id) }}" method="POST" 
                   onsubmit="return confirm('⚠️ PERINGATAN!\n\nYakin ingin menghapus menu \"{{ $menu->name }}\"?\n\nTindakan ini TIDAK DAPAT dibatalkan!')">
                 @csrf

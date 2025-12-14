@@ -30,7 +30,6 @@ class PromotionController extends Controller
             'image.max' => 'Ukuran gambar maksimal 2MB'
         ]);
 
-        // Set default values
         $data = [
             'title' => $request->title ?? 'Promosi Banner ' . date('d/m/Y'),
             'description' => $request->description ?? 'Banner Promosi',

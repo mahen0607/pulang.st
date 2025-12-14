@@ -129,7 +129,7 @@ function addItem() {
                 <select class="w-full border rounded px-3 py-2" onchange="showMenuByCategory(${itemCount}, this.value)">
                     <option value="">Pilih Kategori</option>
                     ${uniqueCategories.map(cat => {
-                        const displayName = categoryDisplayNames[cat] || cat.toUpperCase();
+                        const displayName = categoryDisplayNames[cat] || cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
                         return `<option value="${cat}">${displayName}</option>`;
                     }).join('')}
                 </select>

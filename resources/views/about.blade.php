@@ -29,7 +29,7 @@
             </div>
             <ul class="nav-menu">
                 <li><a href="{{ route('home') }}" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#about" class="nav-link active">About</a></li>
                 <li><a href="{{ route('promo')}}" class="nav-link">Promosi</a></li>
                 <li><a href="{{ route('menuku')}}" class="nav-link">Menu</a></li>
             </ul>

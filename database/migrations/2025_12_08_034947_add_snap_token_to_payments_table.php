@@ -9,7 +9,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('payments', function (Blueprint $table) {
-            $table->string('snap_token')->nullable()->after('order_id'); // sesuaikan after dengan kolom sebelumnya
+            $table->string('snap_token')->nullable()->after('order_id');
             $table->string('transaction_id')->nullable()->after('snap_token');
         });
     }

@@ -15,9 +15,21 @@
         .title-font {
             font-family: 'Playfair Display', serif;
         }
+
+        .promo-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
     </style>
-</head>
-<link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -25,12 +37,12 @@
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo">
+                <img src="{{ asset('image/logo.png') }}"  alt="Pulang ST Logo">
             </div>
             <ul class="nav-menu">
                 <li><a href="{{ route('home') }}" class="nav-link">Home</a></li>
                 <li><a href="{{ route('about')}}" class="nav-link">About</a></li>
-                <li><a href="#promosi" class="nav-link">Promosi</a></li>
+                <li><a href="{{ route('promo') }}" class="nav-link active">Promosi</a></li>
                 <li><a href="{{ route('menuku')}}" class="nav-link">Menu</a></li>
             </ul>
             <div class="hamburger">
@@ -40,59 +52,67 @@
             </div>
         </div>
     </nav>
-   <body class="bg-white">
-    <!-- Header/Navigation -->
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="container mx-auto px-6 py-4">
-            <nav class="flex items-center justify-between">
-                <!-- Mobile Menu Button -->
-                <button class="md:hidden text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+
+    <section class="py-12 bg-white mt-20">
+        <div class="container mx-auto px-4">
+            @if($promotions->isEmpty())
+                <!-- Jika tidak ada promo aktif -->
+                <div class="text-center py-16">
+                    <svg class="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
                     </svg>
-                </button>
-            </nav>
-        </div>
-    </header>
+                    <h3 class="text-2xl font-semibold text-gray-700 mb-2">Belum Ada Promo</h3>
+                    <p class="text-gray-500">Pantau terus halaman ini untuk promo menarik selanjutnya!</p>
+                </div>
+            @else
+                <!-- UBAH GRID COLS DI SINI - Tambah jumlah kolom dan gap lebih besar -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+                    @foreach($promotions as $promo)
+                    <div class="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 bg-white">
+                        <!-- Image Container -->
+                        <div class="relative overflow-hidden" style="padding-bottom: 133.33%; position: relative;">
+                            <img src="{{ asset('storage/' . $promo->image) }}" 
+                                 alt="{{ $promo->title }}" 
+                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            
+                            <!-- Discount Badge -->
+                            @if($promo->discount_value > 0)
+                            <div class="promo-badge">
+                                @if($promo->discount_type === 'percentage')
+                                    {{ $promo->discount_value }}% OFF
+                                @else
+                                    Rp {{ number_format($promo->discount_value, 0, ',', '.') }} OFF
+                                @endif
+                            </div>
+                            @endif
 
-   <section class="py-12 bg-white">
-    <div class="container mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center mb-8 text-gray-800"></h2>
+                            <!-- Overlay on hover -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <div class="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                                    <!-- Hapus title dan description, hanya tampilkan tanggal -->
+                                    <div class="flex items-center text-xs">
+                                        <i class="far fa-calendar-alt mr-2"></i>
+                                        <span>{{ \Carbon\Carbon::parse($promo->start_date)->format('d M') }} - {{ \Carbon\Carbon::parse($promo->end_date)->format('d M Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri1.png" alt="Foto 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri2.png" alt="Foto 2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri3.png" alt="Foto 3" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri4.png" alt="Foto 4" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri5.png" alt="Foto 5" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri6.png" alt="Foto 6" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri7.png" alt="Foto 7" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri8.png" alt="Foto 8" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri9.png" alt="Foto 9" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="overflow-hidden rounded-xl shadow-md">
-                <img src="/image/galeri10.png" alt="Foto 10" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-            </div>
+                        <!-- Info Section (visible on mobile) -->
+                        <div class="p-4 lg:hidden">
+                            <h3 class="font-bold text-lg text-gray-800 mb-1">{{ $promo->title }}</h3>
+                            <p class="text-sm text-gray-600 mb-2">{{ $promo->description }}</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="far fa-calendar-alt mr-2"></i>
+                                <span>{{ \Carbon\Carbon::parse($promo->start_date)->format('d M') }} - {{ \Carbon\Carbon::parse($promo->end_date)->format('d M Y') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
-    </div>
-</section>
+    </section>
 
     <!-- Footer -->
     <footer class="bg-gray-100 py-12">
@@ -100,8 +120,8 @@
             <div class="flex flex-col md:flex-row items-center justify-between">
                 <!-- Logo -->
                 <div class="flex items-center gap-3 mb-6 md:mb-0">
-                    <div class="w-16 h-16 bg-500 rounded-xl flex items-center justify-center">
-                        <span class="text-white text-3xl"><img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo"></span>
+                    <div class="w-16 h-16 rounded-xl flex items-center justify-center">
+                        <img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <h3 class="text-xl font-bold text-gray-800">PULANG.ST</h3>
@@ -132,6 +152,7 @@
             </div>
         </div>
     </footer>
+    
     <script src="{{ asset('js/script.js') }}"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@
                 <img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo">
             </div>
             <ul class="nav-menu">
-                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#home" class="nav-link active">Home</a></li>
                 <li><a href="{{ route('about') }}" class="nav-link">About</a></li>
                 <li><a href="{{ route('promo')}}" class="nav-link">Promosi</a></li>
                 <li><a href="{{ route('menuku')}}" class="nav-link">Menu</a></li>
@@ -101,7 +101,7 @@
     <section class="contact" id="contact">
         <div class="contact-container">
             <div class="map">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.763099928395!2d112.74182397432389!3d-7.267777992739159!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7fbddb2a74839%3A0x88761ff5fd601d21!2sMonumen%20Bambu%20Runcing!5e0!3m2!1sid!2sid!4v1763228740078!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.763099928395!2d112.74182397432389!3d-7.267777992739159!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7fbddb2a74839%3A0x88761ff5fd601d21!2sMonumen%20Bambu%20Runcing!5e0!3m2!1sid!2sid!4v1765641169081!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
             <div class="contact-form">
                 <form action="{{ route('contact.submit') }}" method="POST">

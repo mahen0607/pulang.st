@@ -4,7 +4,7 @@
 <div class="container mx-auto px-4 py-8">
     <div class="max-w-2xl mx-auto">
         <h1 class="text-3xl font-bold mb-6">Tambah Menu Baru</h1>
-        <a href="{{ route('orders.index') }}" class=" font-bold text-blue-600 hover:text-blue-900 block text-right">
+        <a href="{{ route('menus.index') }}" class=" font-bold text-blue-600 hover:text-blue-900 block text-right">
             < Kembali
         </a>
 

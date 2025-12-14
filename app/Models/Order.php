@@ -12,6 +12,7 @@ class Order extends Model
         'customer_name',
         'table_number',
         'order_type',
+        'payment_method',
         'status',
         'subtotal',
         'discount',

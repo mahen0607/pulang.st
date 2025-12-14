@@ -15,11 +15,8 @@
         .title-font {
             font-family: 'Playfair Display', serif;
         }
-        
-        
     </style>
-</head>
-<link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -33,7 +30,7 @@
                 <li><a href="{{ route('home') }}" class="nav-link">Home</a></li>
                 <li><a href="{{ route('about')}}" class="nav-link">About</a></li>
                 <li><a href="{{ route('promo')}}" class="nav-link">Promosi</a></li>
-                <li><a href="#menu" class="nav-link">Menu</a></li>
+                <li><a href="#menu" class="nav-link active">Menu</a></li>
             </ul>
             <div class="hamburger">
                 <span></span>
@@ -48,106 +45,84 @@
   <div style="position: relative; width: 1100px; margin: 120px auto 0 auto; padding: 36px 44px; 
               border: 4px solid #000; border-radius: 12px; box-sizing: border-box; overflow: hidden;">
 
-    <!-- Garis biru atas (di dalam border) -->
+    <!-- Garis biru atas -->
     <div style="position: absolute; left: 6px; right: 6px; top: 6px; height: 6px; background: #0ea1e0; border-radius: 6px 6px 0 0;"></div>
 
-    <!-- Garis biru kiri (opsional tipis) -->
-    <div style="position: absolute; left: 6px; top: 6px; bottom: 6px; width: 6px; background: transparent; border-radius: 6px;"></div>
-
-    <!-- WATERMARK (logo diperbesar, transparan) -->
-    <img src="image/logo.png" alt="watermark" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.6); 
+    <!-- WATERMARK -->
+    <img src="{{ asset('image/logo.png') }}" alt="watermark" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.6); 
                                                opacity: 0.07; pointer-events: none; z-index: 1; width: 300px;">
 
-    <!-- Konten utama di atas watermark (z-index lebih tinggi) -->
+    <!-- Konten utama -->
     <div style="position: relative; z-index: 2;">
 
       <!-- Logo kanan atas -->
       <div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 12px;">
-        <img src="image/logo.png" alt="logo" style="width: 160px; height: auto; display: block;">
+        <img src="{{ asset('image/logo.png') }}" alt="logo" style="width: 160px; height: auto; display: block;">
       </div>
 
       <!-- Bagian konten: dua kolom -->
       <div style="display: flex; gap: 40px; align-items: flex-start;">
 
-        <!-- Kiri: daftar menu (lebar besar) -->
+        <!-- Kiri: daftar menu (DYNAMIC) -->
         <div style="flex: 1 1 520px; box-sizing: border-box; padding-right: 10px;">
 
-          <!-- Kategori Kopi -->
-          <div style="margin-bottom: 0;">
-            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
-            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-bottom: 8px;">Kopi</div>
-            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
-
-            <!-- Item list -->
-            <div style="font-size: 16px; line-height: 1.8;">
-              <div style="display:flex; justify-content:space-between;"><div>~Kopi Tubruk</div><div style="min-width:50px; text-align:right;">10k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Kopi susu gula aren</div><div style="min-width:50px; text-align:right;">12k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Kopi coklat</div><div style="min-width:50px; text-align:right;">12k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Kopi Oreo latte</div><div style="min-width:50px; text-align:right;">15k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Kopi Caramel latte</div><div style="min-width:50px; text-align:right;">15k</div></div>
-            </div>
+          <!-- Loading State -->
+          <div id="loading" style="text-align: center; padding: 40px; font-size: 16px; color: #666;">
+            <i class="fas fa-spinner fa-spin"></i> Memuat menu...
           </div>
 
-          <!-- Non kopi -->
-          <div style="margin-top: 18px; margin-bottom: 8px;">
-            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
-            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-bottom: 8px;">Non kopi</div>
-            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
-
-            <div style="font-size: 16px; line-height: 1.8;">
-              <div style="display:flex; justify-content:space-between;"><div>~Lemon Tea</div><div style="min-width:50px; text-align:right;">10k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Tea Panas</div><div style="min-width:50px; text-align:right;">8k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Tea Tarik</div><div style="min-width:50px; text-align:right;">12k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Wedang Uwuh</div><div style="min-width:50px; text-align:right;">10k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Thai Tea</div><div style="min-width:50px; text-align:right;">15k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Green Tea</div><div style="min-width:50px; text-align:right;">12k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Lemon Tea</div><div style="min-width:50px; text-align:right;">10k</div></div>
-            </div>
+          <!-- Error State -->
+          <div id="error" style="display: none; text-align: center; padding: 20px; color: #e74c3c;">
+            <p>❌ Gagal memuat menu. <a href="#" onclick="location.reload()" style="color: #3498db; text-decoration: underline;">Coba lagi</a></p>
           </div>
 
-          <!-- Garis pemisah kategori makanan (panjang) -->
-          <div style="margin-top: 28px; margin-bottom: 12px;">
+          <!-- Kategori Coffee -->
+          <div id="coffee-section" style="margin-bottom: 0; display: none;">
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-bottom: 8px;">Coffee</div>
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div id="coffee-items" style="font-size: 16px; line-height: 1.8;"></div>
+          </div>
+
+          <!-- Kategori Non Kopi -->
+          <div id="nonkopi-section" style="margin-top: 18px; margin-bottom: 8px; display: none;">
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-bottom: 8px;">Non Kopi</div>
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div id="nonkopi-items" style="font-size: 16px; line-height: 1.8;"></div>
+          </div>
+
+          <!-- Kategori Food -->
+          <div id="food-section" style="margin-top: 28px; margin-bottom: 12px; display: none;">
             <div style="height: 6px; border-bottom: 3px solid #111; width: 100%; margin-bottom: 6px;"></div>
-            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-top:8px;">Makanan</div>
+            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-top:8px;">Food</div>
             <div style="height: 6px; border-bottom: 3px solid #111; width: 100%; margin-top:8px;"></div>
+            <div id="food-items" style="display:flex; gap: 24px; font-size:16px; margin-top: 12px;"></div>
           </div>
 
-          <!-- Makanan: dua kolom kecil di dalam kolom kiri (agar layout mirip figma - tapi akan sejajar dengan kolom kanan) -->
-          <div style="display:flex; gap: 24px; font-size:16px;">
-            <div style="flex:1;">
-              <div style="display:flex; justify-content:space-between;"><div>~Nasi Goreng Bapak</div><div style="min-width:50px; text-align:right;">15k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Nasi Ayam Katsu</div><div style="min-width:50px; text-align:right;">15k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Spaghetti Katsu</div><div style="min-width:50px; text-align:right;">20k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Spaghetti</div><div style="min-width:50px; text-align:right;">12k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Indomie Spesial</div><div style="min-width:50px; text-align:right;">10k</div></div>
-            </div>
-
-            <div style="flex:1;">
-              <div style="display:flex; justify-content:space-between;"><div>~Roti Panggang</div><div style="min-width:50px; text-align:right;">10k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Kentang</div><div style="min-width:50px; text-align:right;">15k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Chiken Wings</div><div style="min-width:50px; text-align:right;">20k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Lumpia Semarang</div><div style="min-width:50px; text-align:right;">17k</div></div>
-              <div style="display:flex; justify-content:space-between;"><div>~Sosis bakar</div><div style="min-width:50px; text-align:right;">10k</div></div>
-            </div>
+          <!-- Kategori Snack -->
+          <div id="snack-section" style="margin-top: 18px; display: none;">
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; margin-bottom: 8px;">Snack</div>
+            <div style="height: 6px; border-bottom: 3px solid #111; width: 80%; margin-bottom: 8px;"></div>
+            <div id="snack-items" style="font-size: 16px; line-height: 1.8;"></div>
           </div>
 
-        </div> <!-- akhir kiri -->
+        </div>
 
-        <!-- Kanan: deskripsi & beberapa item ringkas -->
+        <!-- Kanan: deskripsi -->
         <div style="flex: 0 0 360px; box-sizing: border-box; padding-left: 10px;">
-
-          <!-- Deskripsi (tengah kanan) -->
-          <div style="font: 'Times New Roman'; font-size,: 80px; text-align: center; line-height:1.6; margin-bottom: 50px;">
-            <em>“Terletak di dekat Bambu Runcing Surabaya yang ikonik, Vintage Café hadir dengan sentuhan unik, menghadirkan mobil klasik yang bagus sebagai daya tarik utama. Tempat ini memadukan kehangatan kedai kopi yang nyaman dengan nuansa hangout bernuansa retro yang dikelilingi koleksi mobil klasik.”</em>
-            img
+          <div style="font-family: 'Times New Roman', Times, serif; font-size: 14px; text-align: center; line-height:1.6; margin-bottom: 50px;">
+            <em>"Terletak di dekat Bambu Runcing Surabaya yang ikonik, Vintage Café hadir dengan sentuhan unik, menghadirkan mobil klasik yang bagus sebagai daya tarik utama. Tempat ini memadukan kehangatan kedai kopi yang nyaman dengan nuansa hangout bernuansa retro yang dikelilingi koleksi mobil klasik."</em>
           </div>
         </div>
       </div>
     </div>
+    
+    <!-- Garis biru bawah -->
     <div style="position: absolute; left: 6px; right: 6px; bottom: 6px; height: 6px; background: #0ea1e0; border-radius: 0 0 6px 6px;"></div>
-
   </div>
-  </div>
+</div>
 
   <div class="flex justify-center mt-6">
     <button 
@@ -157,12 +132,10 @@
     </button>
   </div>
 
-
      <!-- Footer -->
     <footer class="bg-gray-100 py-12">
         <div class="container mx-auto px-6">
             <div class="flex flex-col md:flex-row items-center justify-between">
-                <!-- Logo -->
                 <div class="flex items-center gap-3 mb-6 md:mb-0">
                     <div class="w-16 h-16 bg-500 rounded-xl flex items-center justify-center">
                         <span class="text-white text-3xl"><img src="{{ asset('image/logo.png') }}" alt="Pulang ST Logo"></span>
@@ -173,7 +146,6 @@
                     </div>
                 </div>
 
-                <!-- Social Media Links -->
                 <div class="space-y-3">
                     <a href="https://instagram.com/pulang.st" target="_blank" class="flex items-center gap-3 text-gray-700 hover:text-pink-600 transition">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -196,6 +168,124 @@
             </div>
         </div>
     </footer>
+
     <script src="{{ asset('js/script.js') }}"></script>
+    
+    <!-- JavaScript untuk Load Menu dari API -->
+    <script>
+    // Format harga singkat (10k, 15k, dll)
+    function formatHargaSingkat(angka) {
+        const ribuan = Math.round(angka / 1000);
+        return ribuan + 'k';
+    }
+
+    // Load Menu dari API
+    async function loadMenus() {
+        try {
+            const response = await fetch('/api/menus');
+            
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            
+            const menus = await response.json();
+            
+            console.log('Menus loaded:', menus); // Debug - CEK INI DI CONSOLE
+            
+            // Hide loading
+            document.getElementById('loading').style.display = 'none';
+            
+            // Display Coffee (support berbagai variasi)
+            const coffeeItems = menus.Coffee || menus.coffee || menus.Kopi || menus.kopi || [];
+            if (coffeeItems.length > 0) {
+                document.getElementById('coffee-section').style.display = 'block';
+                document.getElementById('coffee-items').innerHTML = coffeeItems.map(item => `
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>~${item.name}</div>
+                        <div style="min-width:50px; text-align:right;">${formatHargaSingkat(item.price)}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Display Non Kopi (support SEMUA variasi)
+            const nonKopiItems = menus['Non-Kopi'] || 
+                                 menus['Non-kopi'] || 
+                                 menus['NonKopi'] || 
+                                 menus['non-kopi'] || 
+                                 menus['Non-Coffee'] || 
+                                 menus['non-coffee'] || 
+                                 [];
+            
+            if (nonKopiItems.length > 0) {
+                document.getElementById('nonkopi-section').style.display = 'block';
+                document.getElementById('nonkopi-items').innerHTML = nonKopiItems.map(item => `
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>~${item.name}</div>
+                        <div style="min-width:50px; text-align:right;">${formatHargaSingkat(item.price)}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Display Food
+            const foodItems = menus.Food || menus.food || menus.Makanan || menus.makanan || [];
+            if (foodItems.length > 0) {
+                document.getElementById('food-section').style.display = 'block';
+                
+                // Split into 2 columns
+                const mid = Math.ceil(foodItems.length / 2);
+                const col1 = foodItems.slice(0, mid);
+                const col2 = foodItems.slice(mid);
+                
+                document.getElementById('food-items').innerHTML = `
+                    <div style="flex:1;">
+                        ${col1.map(item => `
+                            <div style="display:flex; justify-content:space-between;">
+                                <div>~${item.name}</div>
+                                <div style="min-width:50px; text-align:right;">${formatHargaSingkat(item.price)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="flex:1;">
+                        ${col2.map(item => `
+                            <div style="display:flex; justify-content:space-between;">
+                                <div>~${item.name}</div>
+                                <div style="min-width:50px; text-align:right;">${formatHargaSingkat(item.price)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            // Display Snack
+            const snackItems = menus.Snack || menus.snack || [];
+            if (snackItems.length > 0) {
+                document.getElementById('snack-section').style.display = 'block';
+                document.getElementById('snack-items').innerHTML = snackItems.map(item => `
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>~${item.name}</div>
+                        <div style="min-width:50px; text-align:right;">${formatHargaSingkat(item.price)}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Jika tidak ada menu sama sekali
+            const hasAnyMenu = coffeeItems.length > 0 || nonKopiItems.length > 0 || 
+                               foodItems.length > 0 || snackItems.length > 0;
+            
+            if (!hasAnyMenu) {
+                document.getElementById('loading').innerHTML = '<p style="color: #999;">Belum ada menu tersedia.</p>';
+                document.getElementById('loading').style.display = 'block';
+            }
+            
+        } catch (error) {
+            console.error('Error loading menus:', error);
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+        }
+    }
+
+    // Load saat halaman siap
+    document.addEventListener('DOMContentLoaded', loadMenus);
+</script>
 </body>
 </html>

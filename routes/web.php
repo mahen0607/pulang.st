@@ -15,6 +15,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\MenukuController;
+use App\Http\Controllers\CheckoutController;
 
 use App\Http\Controllers\User\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -26,12 +27,12 @@ Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/promo', [PromoController::class, 'index'])->name('promo');
 Route::get('/menuku', [MenukuController::class, 'index'])->name('menuku');
 
-// ⭐ TAMBAHKAN INI - API untuk mengambil menu (PUBLIC)
 Route::get('/api/menus', [MenuController::class, 'apiIndex'])->name('api.menus');
 
 // Checkout
 Route::get('/checkout', [OrderController::class, 'checkoutPage'])->name('checkout');
 Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::post('/checkout/create', [CheckoutController::class, 'createTransaction'])->name('checkout.create');
 
 // Admin & Authenticated routes
 Route::middleware(['auth'])->group(function () {
@@ -59,7 +60,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('payment.check');
 });
 
-// Payment callbacks (public)
+// callbacks Midtrans
 Route::post('/midtrans/callback', [PaymentController::class, 'callback']);
 Route::get('/payments/finish', [PaymentController::class, 'finish']);
 Route::get('/payments/unfinish', [PaymentController::class, 'unfinish']);

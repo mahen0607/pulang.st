@@ -1,6 +1,10 @@
 @extends('layouts.guestt')
 
 @section('content')
+<script type="text/javascript"
+    src="https://app.sandbox.midtrans.com/snap/snap.js"
+    data-client-key="{{ config('midtrans.client_key') }}">
+</script>
 <style>
     * {
         margin: 0;
@@ -278,6 +282,9 @@
     }
 </style>
 
+    <div style="display: flex; justify-content: center; align-items: center; padding: 20px 20px;">
+        <img src="{{ asset('image/logo.png') }}" alt="Pulang Bareng Logo" style="max-width: 200px; height: auto;">
+    </div>
 <div class="checkout-container">
 <h1 class="text-3xl font-bold mb-6">Buat Pesanan</h1>
     <div class="checkout-card">
@@ -403,7 +410,7 @@ function addItem() {
                     <select class="form-select" onchange="showMenuByCategory(${itemCount}, this.value)">
                         <option value="">Pilih Kategori</option>
                         ${uniqueCategories.map(cat => {
-                            const displayName = categoryDisplayNames[cat] || cat.toUpperCase();
+                            const displayName = categoryDisplayNames[cat] || cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
                             return `<option value="${cat}">${displayName}</option>`;
                         }).join('')}
                     </select>
@@ -529,7 +536,7 @@ function updateItemNumbers() {
 }
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
-    e.preventDefault(); // Prevent form submit default
+    e.preventDefault();
     
     // Validasi minimal 1 item
     if (itemCount === 0) {
@@ -555,11 +562,119 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     const form = this;
     const formData = new FormData(form);
     const submitBtn = form.querySelector('.btn-submit');
+    const paymentMethod = document.querySelector('select[name="payment_method"]').value;
     
     submitBtn.disabled = true;
     submitBtn.innerHTML = 'Memproses...';
     
-    const response = await fetch(form.action, {
+    try {
+        // Jika payment method adalah transfer, gunakan Midtrans
+        if (paymentMethod === 'transfer') {
+            // Get Snap Token dari backend
+            const response = await fetch('{{ route("checkout.create") }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    customer_name: formData.get('customer_name'),
+                    table_number: formData.get('table_number'),
+                    order_type: formData.get('order_type'),
+                    payment_method: formData.get('payment_method'),
+                    notes: formData.get('notes'),
+                    total: formData.get('total'),
+                    items: getItemsData()
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.snap_token) {
+                // Trigger popup Midtrans
+                snap.pay(result.snap_token, {
+                    onSuccess: function(result) {
+                        console.log('Payment success:', result);
+                        // Simpan pesanan setelah pembayaran berhasil
+                        saveOrder(formData, result);
+                    },
+                    onPending: function(result) {
+                        console.log('Payment pending:', result);
+                        alert('Menunggu pembayaran. Silakan selesaikan pembayaran Anda.');
+                        // Optional: simpan pesanan dengan status pending
+                        saveOrder(formData, result);
+                    },
+                    onError: function(result) {
+                        console.log('Payment error:', result);
+                        alert('Pembayaran gagal. Silakan coba lagi.');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = 'Buat Pesanan';
+                    },
+                    onClose: function() {
+                        console.log('Customer closed the popup');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = 'Buat Pesanan';
+                    }
+                });
+            } else {
+                throw new Error(result.message || 'Gagal mendapatkan token pembayaran');
+            }
+        } else {
+            // Jika payment method adalah cash, langsung simpan
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Pesanan Berhasil!');
+                window.location.href = '{{ route("menuku") }}';
+            } else {
+                throw new Error(result.message || 'Terjadi kesalahan');
+            }
+        }
+    } catch (error) {
+        alert('Pesanan Gagal: ' + error.message);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Buat Pesanan';
+    }
+});
+
+// Helper function untuk mengambil data items
+function getItemsData() {
+    const items = [];
+    for (let i = 0; i < itemCount; i++) {
+        const menuSelect = document.getElementById(`menu-id-${i}`);
+        const quantityInput = document.querySelector(`input[name="items[${i}][quantity]"]`);
+        
+        if (menuSelect && menuSelect.value && quantityInput) {
+            const menu = menus.find(m => m.id == menuSelect.value);
+            if (menu) {
+                items.push({
+                    id: menu.id,
+                    name: menu.name,
+                    price: menu.price,
+                    quantity: parseInt(quantityInput.value),
+                    menu_id: menu.id
+                });
+            }
+        }
+    }
+    return items;
+}
+
+// Function untuk menyimpan order setelah pembayaran
+async function saveOrder(formData, paymentResult) {
+    formData.append('payment_result', JSON.stringify(paymentResult));
+    
+    const response = await fetch('{{ route("orders.store") }}', {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -571,14 +686,13 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     const result = await response.json();
     
     if (result.success) {
-        alert('Pesanan Berhasil!');
+        alert('Pesanan dan Pembayaran Berhasil!');
         window.location.href = '{{ route("menuku") }}';
     } else {
-        alert('Pesanan Gagal: ' + (result.message || 'Terjadi kesalahan'));
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Buat Pesanan';
+        alert('Pesanan berhasil dibuat tetapi ada masalah saat menyimpan: ' + result.message);
     }
-});
+}
+
 addItem();
 </script>
 @endsection

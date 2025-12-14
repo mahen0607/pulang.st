@@ -153,7 +153,7 @@
             <!-- TOMBOL BAYAR - HANYA MUNCUL JIKA BELUM PAID -->
             @if(!$order->payment || $order->payment->status !== 'paid')
             <button type="button" id="pay-button" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-medium transition">
-                💳 Bayar Sekarang
+                 Bayar Sekarang
             </button>
             @endif
         </div>
@@ -201,12 +201,12 @@ if (payButton) {
                         console.log('Payment error:', result);
                         alert('Terjadi kesalahan! ❌');
                         payButton.disabled = false;
-                        payButton.textContent = '💳 Bayar Sekarang';
+                        payButton.textContent = ' Bayar Sekarang';
                     },
                     onClose: function() {
                         console.log('Payment popup closed');
                         payButton.disabled = false;
-                        payButton.textContent = '💳 Bayar Sekarang';
+                        payButton.textContent = ' Bayar Sekarang';
                         
                         // Auto check status setelah tutup pop-up
                         setTimeout(() => {
@@ -223,14 +223,14 @@ if (payButton) {
             } else {
                 alert(data.message || 'Gagal membuat token pembayaran');
                 payButton.disabled = false;
-                payButton.textContent = '💳 Bayar Sekarang';
+                payButton.textContent = ' Bayar Sekarang';
             }
         })
         .catch(error => {
             console.error('Error:', error);
             alert('Terjadi kesalahan, silakan coba lagi.');
             payButton.disabled = false;
-            payButton.textContent = '💳 Bayar Sekarang';
+            payButton.textContent = ' Bayar Sekarang';
         });
     });
 }
